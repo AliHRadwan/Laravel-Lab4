@@ -60,15 +60,28 @@ class ProductsController extends Controller
 
     public function createProduct(Request $request)
     {
-        $newProduct = [
-            'title' => $request->input('title'),
-            'price' => $request->input('price'),
-            'description' => $request->input('description'),
-            'category_id' => $request->input('category_id')
-        ];
+        $validateData = $request->validate([
+            'title' => ['required', 'string', 'min:5', 'max:50'],
+            'price' => ['required', 'numeric', 'min:1'],
+            'description' => ['nullable', 'string'],
+            'category_id' => ['required']
+        ], [
+            'title.required' => 'Product title is required',
+            'title.min' => 'Product title should be at least 5 characters',
+            'title.max' => 'Product title max allowd chars are 50',
+            'price.required' => 'Product price is required',
+            'price.min' => 'Product price should be greater than 0'
+        ]);
 
-        Product::create($newProduct);
-        return redirect()->route('products.home');
+        // $newProduct = [
+        //     'title' => $request->input('title'),
+        //     'price' => $request->input('price'),
+        //     'description' => $request->input('description'),
+        //     'category_id' => $request->input('category_id')
+        // ];
+
+        Product::create($validateData);
+        return redirect()->route('products.home')->with('success', 'Product ' . $validateData['title'] . ' created successfully');
     }
 
     public function getProduct($id)
@@ -84,7 +97,7 @@ class ProductsController extends Controller
 
     public function getAllProducts()
     {
-        $products = Product::with('category')->get();
-        return view('products.home', ['products' => $products]);
+        $paginator = Product::with('category')->paginate(10);
+        return view('products.home', ['products' => $paginator]);
     }
 }
