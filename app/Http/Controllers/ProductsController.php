@@ -2,55 +2,38 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\Request;
+
+use function Pest\Laravel\call;
 
 class ProductsController extends Controller
 {
-    private static $defaultProducts = [
-        ['id' => 1, 'title' => 'Mobile', 'price' => 10000, 'description' => 'Samsung Mobile'],
-        ['id' => 2, 'title' => 'Tablet', 'price' => 15000, 'description' => 'Samsung Tablet'],
-        ['id' => 3, 'title' => 'TV', 'price' => 20000, 'description' => 'Samsung TV'],
-    ];
-
     public function showProduct($id)
     {
-        $products = session('products', self::$defaultProducts);
-        $currentProduct = null;
-        foreach ($products as $product) {
-            if ($product['id'] == $id) {
-                $currentProduct = $product;
-            }
-        }
-
-        if ($currentProduct !== null) {
-            return view('products.show', ['data' => $currentProduct]);
+        $product = Product::find($id);
+        $categories = Category::all();
+        if ($product !== null) {
+            return view('products.show', ['product' => $product, 'categories' => $categories]);
         } else {
             return view('products.notFound');
         }
     }
 
-    public function editProduct(Request $request, $id)
+    public function updateProduct(Request $request, $id)
     {
-        $products = session('products', self::$defaultProducts);
+        $product = Product::find($id);
 
         $newProductDetails = [
-            'id' => $id,
             'title' => $request->input('title'),
             'price' => $request->input('price'),
-            'description' => $request->input('description')
+            'description' => $request->input('description'),
+            'category_id' => $request->input('category_id')
         ];
 
-        $found = false;
-        foreach ($products as $key => $product) {
-            if ($product['id'] == $id) {
-                $products[$key] = $newProductDetails;
-                $found = true;
-                break;
-            }
-        }
-
-        if ($found) {
-            session(['products' => $products]);
+        if ($product !== null) {
+            $product->update($newProductDetails);
             return redirect()->route('products.home');
         } else {
             return view('products.notFound');
@@ -59,59 +42,41 @@ class ProductsController extends Controller
 
     public function deleteProduct($id) 
     {
-        $products = session('products', self::$defaultProducts);
+        $product = Product::find($id);
 
-        $found = false;
-        foreach ($products as $key => $product) {
-            if ($product['id'] == $id) {
-                unset($products[$key]);
-                $products = array_values($products);
-                $found = true;
-                break;
-            }
-        }
-
-        if ($found) {
-            session(['products' => $products]);
+        if ($product !== null) {
+            $product->delete();
             return redirect()->route('products.home');
         } else {
             return view('products.notFound');
         }
     }
 
-    public function createProduct()
+    public function createProductForm()
     {
-        return view('products.create');
+        $categories = Category::all();
+        return view('products.create', compact('categories'));
     }
 
-    public function storeProduct(Request $request)
+    public function createProduct(Request $request)
     {
-        $products = session('products', self::$defaultProducts);
         $newProduct = [
-            'id' => count($products) + 1,
             'title' => $request->input('title'),
             'price' => $request->input('price'),
-            'description' => $request->input('description')
+            'description' => $request->input('description'),
+            'category_id' => $request->input('category_id')
         ];
 
-        $products[] = $newProduct;
-        session(['products' => $products]);
-
+        Product::create($newProduct);
         return redirect()->route('products.home');
     }
 
     public function getProduct($id)
     {
-        $products = session('products', self::$defaultProducts);
-        $currentProduct = null;
-        foreach ($products as $product) {
-            if ($product['id'] == $id) {
-                $currentProduct = $product;
-            }
-        }
+        $product = Product::with('category')->find($id);
 
-        if ($currentProduct !== null) {
-            return view('products.details', ['data' => $currentProduct]);
+        if ($product !== null) {
+            return view('products.details', ['product' => $product]);
         } else {
             return view('products.notFound');
         }
@@ -119,7 +84,7 @@ class ProductsController extends Controller
 
     public function getAllProducts()
     {
-        $products = session('products', self::$defaultProducts);
-        return view('products.home', ['data' => $products]);
+        $products = Product::with('category')->get();
+        return view('products.home', ['products' => $products]);
     }
 }

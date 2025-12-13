@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Category;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -19,7 +20,8 @@ class ProductFactory extends Factory
         return [
             'title' => fake()->word(),
             'price' => fake()->numberBetween(1000, 50000),
-            'description' => fake()->sentence()
+            'description' => fake()->sentence(),
+            'category_id' => Category::inRandomOrder()->first()->id
         ];
     }
 }

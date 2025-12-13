@@ -3,20 +3,29 @@
 @section('title', 'Create Product')
 
 @section('content')
-    <form action="{{ route('products.store') }}" method="post" class="container my-5 w-25 p-3 bg-dark-subtle rounded-4">
+    <form action="{{ route('products.create') }}" method="post" class="container my-5 w-25 p-3 bg-dark-subtle rounded-4">
         @csrf
 
         <div class="mb-3">
-            <label for="exampleFormControlInput1" class="form-label">Title</label>
+            <label for="#" class="form-label">Title</label>
             <input type="text" name="title" class="form-control">
         </div>
         <div class="mb-3">
-            <label for="exampleFormControlInput1" class="form-label">Price</label>
+            <label for="#" class="form-label">Price</label>
             <input type="number" name="price" class="form-control">
         </div>
         <div class="mb-3">
-            <label for="exampleFormControlTextarea1" class="form-label">Description</label>
+            <label for="#" class="form-label">Description</label>
             <textarea name="description" class="form-control" rows="3"></textarea>
+        </div>
+        <div class="mb-3">
+            <label for="category" class="form-label">Category</label>
+            <select id="category" name="category_id" class="form-select" required>
+                <option disabled selected>Select a Category</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}">{{ $category->name }}</option>
+                @endforeach
+            </select>
         </div>
         <button type="submit" class="btn btn-primary">Submit</button>
     </form>

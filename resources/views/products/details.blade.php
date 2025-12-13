@@ -9,13 +9,15 @@
                 <th scope="col">Title</th>
                 <th scope="col">Price</th>
                 <th scope="col">Description</th>
+                <th scope="col">Category</th>
             </tr>
         </thead>
         <tbody>
                 <tr class="align-middle">
-                    <td>{{ $data['title'] }}</td>
-                    <td>{{ $data['price'] }}</td>
-                    <td>{{ $data['description'] }}</td>
+                    <td>{{ $product->title }}</td>
+                    <td>{{ $product-> price }}</td>
+                    <td>{{ $product->description }}</td>
+                    <td>{{ $product->category->name }}</td>
                 </tr>
             
         </tbody>
