@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="d-flex flex-column align-items-center my-5">
-        <form action="{{ route('products.create') }}" method="post" class="w-25 p-3 bg-dark-subtle rounded-4">
+        <form action="{{ route('products.create') }}" method="post" class="w-25 p-3 bg-dark-subtle rounded-4" enctype="multipart/form-data">
             @csrf
 
             <div class="mb-3">
@@ -13,11 +13,15 @@
             </div>
             <div class="mb-3">
                 <label for="#" class="form-label">Price</label>
-                <input type="number" name="price" class="form-control">
+                <input type="number" name="price" class="form-control" step="0.01" min="0.01">
             </div>
             <div class="mb-3">
                 <label for="#" class="form-label">Description</label>
                 <textarea name="description" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="#" class="form-label">Image</label>
+                <input type="file" name="image" class="form-control">
             </div>
             <div class="mb-3">
                 <label for="category" class="form-label">Category</label>

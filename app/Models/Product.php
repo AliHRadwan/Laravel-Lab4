@@ -10,7 +10,7 @@ class Product extends Model
 {
     /** @use HasFactory<\Database\Factories\ProductFactory> */
     use HasFactory;
-    protected $fillable = ['title', 'price', 'description', 'available', 'category_id'];
+    protected $fillable = ['title', 'price', 'description', 'available', 'category_id', 'image_path'];
 
     public function category()
     {

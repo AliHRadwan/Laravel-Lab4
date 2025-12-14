@@ -21,6 +21,7 @@
             <thead>
                 <tr class="align-middle">
                     <th scope="col">#</th>
+                    <th scope="col">Image</th>
                     <th scope="col">Title</th>
                     <th scope="col">Price</th>
                     <th scope="col">Description</th>
@@ -32,6 +33,7 @@
                 @foreach ($products as $product)
                     <tr class="align-middle">
                         <th scope="row">{{ $loop->iteration }}</th>
+                        <td><img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->title }}" width="90" height="50"></td>
                         <td>{{ $product->title }}</td>
                         <td>{{ $product->price }}</td>
                         <td>{{ $product->description }}</td>

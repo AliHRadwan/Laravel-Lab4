@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CreateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -29,7 +30,8 @@ class ProductsController extends Controller
             'title' => $request->input('title'),
             'price' => $request->input('price'),
             'description' => $request->input('description'),
-            'category_id' => $request->input('category_id')
+            'category_id' => $request->input('category_id'),
+            'image_path' => $request->file('image') ? $request->file('image')->store('products/images', 'public') : $product->image_path
         ];
 
         if ($product !== null) {
@@ -58,27 +60,11 @@ class ProductsController extends Controller
         return view('products.create', compact('categories'));
     }
 
-    public function createProduct(Request $request)
+    public function createProduct(CreateProductRequest $request)
     {
-        $validateData = $request->validate([
-            'title' => ['required', 'string', 'min:5', 'max:50'],
-            'price' => ['required', 'numeric', 'min:1'],
-            'description' => ['nullable', 'string'],
-            'category_id' => ['required']
-        ], [
-            'title.required' => 'Product title is required',
-            'title.min' => 'Product title should be at least 5 characters',
-            'title.max' => 'Product title max allowd chars are 50',
-            'price.required' => 'Product price is required',
-            'price.min' => 'Product price should be greater than 0'
-        ]);
+        $validateData = $request->validated();
 
-        // $newProduct = [
-        //     'title' => $request->input('title'),
-        //     'price' => $request->input('price'),
-        //     'description' => $request->input('description'),
-        //     'category_id' => $request->input('category_id')
-        // ];
+        $validateData['image_path'] = $request->file('image')->store('products/images', 'public');
 
         Product::create($validateData);
         return redirect()->route('products.home')->with('success', 'Product ' . $validateData['title'] . ' created successfully');
@@ -97,7 +83,19 @@ class ProductsController extends Controller
 
     public function getAllProducts()
     {
-        $paginator = Product::with('category')->paginate(10);
+        $paginator = Product::with('category')->latest()->paginate(10);
         return view('products.home', ['products' => $paginator]);
+    }
+
+    public function searchProducts(Request $request)
+    {
+        $query = $request->query('query');
+
+        $paginator = Product::where('title', 'LIKE', '%' . $query . '%')
+            ->orWhere('description', 'LIKE', '%' . $query . '%')
+            ->with('category')
+            ->paginate(10);
+
+        return view('products.home', ['products' => $paginator, 'searchQuery' => $query]);
     }
 }

@@ -21,7 +21,9 @@ class ProductFactory extends Factory
             'title' => fake()->word(),
             'price' => fake()->numberBetween(1000, 50000),
             'description' => fake()->sentence(),
-            'category_id' => Category::inRandomOrder()->first()->id
+            'available' => fake()->boolean(),
+            'category_id' => Category::inRandomOrder()->first()->id,
+            'image_path' => 'products/images/electronics_placeholder.webp'
         ];
     }
 }
