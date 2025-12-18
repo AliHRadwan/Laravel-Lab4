@@ -26,7 +26,7 @@ class CreateProductRequest extends FormRequest
             'price' => ['required', 'numeric', 'min:1'],
             'description' => ['required', 'string', 'min:3', 'max:255'],
             'category_id' => ['required'],
-            'image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
+            'image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
         ];
     }
 

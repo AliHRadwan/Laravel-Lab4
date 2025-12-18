@@ -3,61 +3,57 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CreateProductRequest;
+use App\Http\Requests\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 use function Pest\Laravel\call;
 
 class ProductsController extends Controller
 {
-    public function showProduct($id)
-    {
-        $product = Product::find($id);
-        $categories = Category::all();
-        if ($product !== null) {
-            return view('products.show', ['product' => $product, 'categories' => $categories]);
-        } else {
-            return view('products.notFound');
-        }
-    }
-
-    public function updateProduct(Request $request, $id)
+    public function updateProduct(UpdateProductRequest $request, $id)
     {
         $product = Product::find($id);
 
-        $newProductDetails = [
-            'title' => $request->input('title'),
-            'price' => $request->input('price'),
-            'description' => $request->input('description'),
-            'category_id' => $request->input('category_id'),
-            'image_path' => $request->file('image') ? $request->file('image')->store('products/images', 'public') : $product->image_path
-        ];
-
-        if ($product !== null) {
-            $product->update($newProductDetails);
-            return redirect()->route('products.home');
-        } else {
-            return view('products.notFound');
+        if (!$product) {
+            return response()->json(['message' => 'Product not found'], 404);
         }
+
+        $validateData = $request->validated();
+
+        $imagePath = $product->image_path;
+
+        if ($request->hasFile('image')) {
+            if ($product->image_path && Storage::disk('public')->exists($product->image_path)) {
+                Storage::disk('public')->delete($product->image_path);
+            }
+
+            $imagePath = $request->file('image')->store('products/images', 'public');
+        }
+
+        $product->update([
+            'title' => $validateData['title'],
+            'price' => $validateData['price'],
+            'description' => $validateData['description'],
+            'category_id' => $validateData['category_id'],
+            'image_path' => $imagePath,
+        ]);
+
+        return response()->json(['message' => 'Product updated successfully'], 200);
     }
 
-    public function deleteProduct($id) 
+    public function deleteProduct($id)
     {
         $product = Product::find($id);
 
         if ($product !== null) {
             $product->delete();
-            return redirect()->route('products.home');
+            return response()->json(['message' => 'Product deleted successfully'], 200);
         } else {
-            return view('products.notFound');
+            return response()->json(['message' => 'Product not found'], 404);
         }
-    }
-
-    public function createProductForm()
-    {
-        $categories = Category::all();
-        return view('products.create', compact('categories'));
     }
 
     public function createProduct(CreateProductRequest $request)
@@ -67,7 +63,7 @@ class ProductsController extends Controller
         $validateData['image_path'] = $request->file('image')->store('products/images', 'public');
 
         Product::create($validateData);
-        return redirect()->route('products.home')->with('success', 'Product ' . $validateData['title'] . ' created successfully');
+        return response()->json(['message' => 'Product created successfully'], 201);
     }
 
     public function getProduct($id)
@@ -75,16 +71,16 @@ class ProductsController extends Controller
         $product = Product::with('category')->find($id);
 
         if ($product !== null) {
-            return view('products.details', ['product' => $product]);
+            return response()->json($product, 200);
         } else {
-            return view('products.notFound');
+            return response()->json(['message' => 'Product not found'], 404);
         }
     }
 
     public function getAllProducts()
     {
         $paginator = Product::with('category')->latest()->paginate(10);
-        return view('products.home', ['products' => $paginator]);
+        return response()->json($paginator, 200);
     }
 
     public function searchProducts(Request $request)
@@ -96,6 +92,6 @@ class ProductsController extends Controller
             ->with('category')
             ->paginate(10);
 
-        return view('products.home', ['products' => $paginator, 'searchQuery' => $query]);
+        return response()->json($paginator, 200);
     }
 }
